@@ -25,8 +25,7 @@ else
 $(error Unknown WAVEFORM '$(WAVEFORM)', use fst or vcd)
 endif
 
-VERILATOR_SIM_FLAGS  = +verilator+error+limit+10
-VERILATOR_SIM_FLAGS += +verilator+rand+reset+2 +verilator+seed+$(SEED)
+VERILATOR_SIM_FLAGS  = +verilator+rand+reset+2 +verilator+seed+$(SEED)
 VERILATOR_SIM_FLAGS += +wave=$(TOP).$(WAVEFORM)
 
 # Working dirs
