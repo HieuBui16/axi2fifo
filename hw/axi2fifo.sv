@@ -158,7 +158,7 @@ module axi2fifo #(
                         bresp <= 2'b00; // OKEY response
                     end
                     case (w_addr_reg)
-                        FIFO_SIZE_BASE_ADDR: size_r <= wdata[0];
+                        FIFO_SIZE_BASE_ADDR: size_r <= wdata[3:0];
                         FIFO_CTX_BASE_ADDR: ctx_idx_r <= wdata[CTX_IDX_WIDTH-1:0];
                         FIFO_ENC_BASE_ADDR: encrypt_r <= wdata[0];
                         FIFO_TYPE_BASE_ADDR: type_r <= wdata[FIFO_TYPE_WIDTH-1:0];

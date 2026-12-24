@@ -86,6 +86,8 @@ module tb;
 
     task automatic test_write_push();
         int start_pushes = pushes;
+        axi_write(ADDR_SIZE, 32'd5);
+        check("size", 128'(ctrl_size), 128'd5);
         axi_write(ADDR_DATA0, 32'hcafe_f00d);
         check("data0", 128'(ctrl_data[31:0]), 128'hcafe_f00d);
         axi_write(ADDR_PUSH, 32'd1);
