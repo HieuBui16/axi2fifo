@@ -35,7 +35,7 @@ module axi2fifo #(
     input [(DATA_WIDTH/8)-1:0] wstrb,
     input wvalid,
     input wlast,
-    input wready,
+    output wready,
 
     // Write Response Channel
     output reg [1:0] bresp,
