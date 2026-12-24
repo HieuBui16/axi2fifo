@@ -185,7 +185,7 @@ module axi2fifo #(
     // Read
     always @(posedge clk or posedge rst) begin
         if (rst) begin
-            ar_busy <= 1'n0;
+            ar_busy <= 1'b0;
             rresp <= '0;
             rvalid <= '0;
             rid <= '0;
