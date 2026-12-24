@@ -1,0 +1,7 @@
+# Build and simulation outputs
+work_*/
+sim_*/
+
+# Bender
+.bender/
+Bender.lock
