@@ -117,7 +117,7 @@ module axi2fifo #(
 
     // Assignments for ready signals
     assign awready = ~aw_busy;
-    assign wready = ~I_full;
+    assign wready = aw_busy & ~bvalid & ~I_full;
     assign arready = ~ar_busy;
 
     reg [LEN_WIDTH-1:0] r_counter;

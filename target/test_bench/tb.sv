@@ -93,6 +93,21 @@ module tb;
         check("push count", 128'(pushes - start_pushes), 128'd1);
     endtask
 
+    // Write data must not be accepted unless an address is waiting for it.
+    task automatic test_w_waits_for_aw();
+        @(negedge clk);
+        check("wready before AW", 128'(wready), 128'd0);
+        awaddr = ADDR_DATA0; awvalid = 1;
+        do @(posedge clk); while (!awready);
+        @(negedge clk) begin awvalid = 0; wdata = 32'h1; wlast = 1; wvalid = 1; end
+        do @(posedge clk); while (!wready);
+        @(negedge clk) begin wvalid = 0; wlast = 0; end
+        check("wready while response pending", 128'(wready), 128'd0);
+        bready = 1;
+        do @(posedge clk); while (!bvalid);
+        @(negedge clk) bready = 0;
+    endtask
+
     task automatic test_read_burst(input logic [LEN_WIDTH-1:0] len);
         int beats;
         logic [DATA_WIDTH-1:0] first;
@@ -118,6 +133,7 @@ module tb;
         repeat (RESET_CYCLES) @(posedge clk);
         @(negedge clk) rst = 1'b0;
 
+        test_w_waits_for_aw();
         test_write_push();
         test_read_burst(4'd3);
 
