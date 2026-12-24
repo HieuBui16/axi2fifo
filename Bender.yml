@@ -1,0 +1,17 @@
+package:
+  name: axi2fifo
+
+# List every source file here, in dependency order.
+sources:
+  - target: rtl
+    include_dirs:
+      - hw
+    files:
+      - hw/axi2fifo.sv
+
+  - target: test
+    include_dirs:
+      - target/test_bench
+    files:
+      - target/test_bench/model/cus_fifo.sv
+      - target/test_bench/tb.sv
