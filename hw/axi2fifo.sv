@@ -120,7 +120,7 @@ module axi2fifo #(
     assign wready = aw_busy & ~bvalid & ~I_full;
     assign arready = ~ar_busy;
 
-    reg [LEN_WIDTH-1:0] r_counter;
+    reg [LEN_WIDTH:0] r_counter;
     reg [7:0] r_addr_reg;
     reg [7:0] w_addr_reg;
     reg [LEN_WIDTH-1:0] w_len_reg;
@@ -199,7 +199,7 @@ module axi2fifo #(
             // Read Address Handshake
             if (arvalid & ~ar_busy) begin
                 ar_busy <= 1'b1;
-                r_counter <= arlen + LEN_WIDTH'(1'b1);
+                r_counter <= {1'b0, arlen} + 1'b1;
                 r_addr_reg <= araddr;
                 r_id_reg <= arid;
                 if (araddr == FIFO_POP_BASE_ADDR)
@@ -212,7 +212,7 @@ module axi2fifo #(
                     r_addr_reg <= r_addr_reg + 8'd4;
                     rresp <= 2'b0; // OKEY response
                     if (r_counter > 1)
-                        r_counter <= r_counter - LEN_WIDTH'(1'b1);    
+                        r_counter <= r_counter - 1'b1;    
                 end
             end
 

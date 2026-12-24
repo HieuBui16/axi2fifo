@@ -136,6 +136,7 @@ module tb;
         test_w_waits_for_aw();
         test_write_push();
         test_read_burst(4'd3);
+        test_read_burst(4'd15);
 
         if (errors != 0) $fatal(1, "FAIL: %0d error(s)", errors);
         $display("PASS");
