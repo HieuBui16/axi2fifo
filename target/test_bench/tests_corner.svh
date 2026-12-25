@@ -156,6 +156,42 @@ task automatic test_reset_with_responses_pending();
     check("write after reset", 128'(ctrl_data[31:0]), 128'(data[0]));
 endtask
 
+// Targets the rdata load condition "~rvalid | rready" in the DUT, for every readable source:
+//   ~rvalid : the first beat loads even though rready is still low
+//   stalled : rdata does not follow its source while rvalid && !rready
+//   rready  : the next beat loads when the current one is taken
+task automatic check_rdata_load(input logic [7:0] addr);
+    burst_t data;
+    logic [31:0] first;
+
+    randomize_fifo_outputs();
+    randomize_status();
+    first = expected_read(addr);
+    send_ar(addr, 1, 4'hF);
+    while (!rvalid) @(negedge clk);
+    check($sformatf("first beat loaded, 0x%0h", addr), 128'(rdata), 128'(first));
+
+    repeat (3) begin  // odd count, so every source ends up inverted
+        {fifo_data, fifo_type, fifo_ctx_idx, fifo_encrypt, fifo_size} =
+            ~{fifo_data, fifo_type, fifo_ctx_idx, fifo_encrypt, fifo_size};
+        {I_full, I_almost_full, I_empty, I_almost_empty} =
+            ~{I_full, I_almost_full, I_empty, I_almost_empty};
+        @(negedge clk);
+        check($sformatf("rdata held, 0x%0h", addr), 128'(rdata), 128'(first));
+    end
+
+    recv_r(1, 4'hF, 0, data);
+    check($sformatf("stalled beat, 0x%0h", addr), 128'(data[0]), 128'(first));
+    check($sformatf("next beat, 0x%0h", addr), 128'(data[1]), 128'(expected_read(addr + 8'd4)));
+    clear_status();
+endtask
+
+task automatic test_rdata_load_condition();
+    for (int addr = 0; addr <= int'(ADDR_EMPTY); addr += 4)
+        if (addr != int'(ADDR_PUSH) && addr != int'(ADDR_POP))
+            check_rdata_load(8'(addr));
+endtask
+
 task automatic run_corner_tests();
     test_w_before_aw();
     test_ready_before_valid();
@@ -165,5 +201,6 @@ task automatic run_corner_tests();
     test_back_to_back_push_pop();
     test_read_burst_edges();
     test_data_change_mid_burst();
+    test_rdata_load_condition();
     test_reset_with_responses_pending();
 endtask

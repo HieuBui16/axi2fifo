@@ -120,6 +120,7 @@ Every transaction also checks `bid`/`rid`, the response code, `rlast` position a
 | `test_back_to_back_push_pop` | 8 pushes carry the right fields; 8 pops |
 | `test_read_burst_edges` | A burst starting at POP; a burst past the last register |
 | `test_data_change_mid_burst` | The stalled beat holds; later beats see new data |
+| `test_rdata_load_condition` | `rdata` loads on the first and next beat and holds while stalled, per address |
 | `test_reset_with_responses_pending` | Reset drops pending responses |
 
 ### Failures
