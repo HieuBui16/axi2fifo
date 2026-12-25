@@ -128,6 +128,10 @@ module axi2fifo #(
     reg [ID_WIDTH-1:0] w_id_reg;
     reg [ID_WIDTH-1:0] r_id_reg;
 
+    // Address and data of the next read beat to present
+    wire [7:0] r_next_addr = (rvalid & rready) ? r_addr_reg + 8'd4 : r_addr_reg;
+    reg [DATA_WIDTH-1:0] r_next_data;
+
     // Write
     always @(posedge clk or posedge rst) begin
         if (rst) begin
@@ -186,6 +190,7 @@ module axi2fifo #(
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             ar_busy <= 1'b0;
+            rdata <= '0;
             rresp <= '0;
             rvalid <= '0;
             rid <= '0;
@@ -208,6 +213,9 @@ module axi2fifo #(
             else if (ar_busy) begin
                 rvalid <= 1'b1;
                 rid <= r_id_reg;
+                // Load only when the channel is free, so rdata holds while stalled
+                if (~rvalid | rready)
+                    rdata <= r_next_data;
                 if (rvalid & rready) begin
                     r_addr_reg <= r_addr_reg + 8'd4;
                     rresp <= 2'b0; // OKEY response
@@ -226,21 +234,21 @@ module axi2fifo #(
     assign rlast = r_counter == 1;
 
     always_comb begin
-        rdata = '0;
-        case (r_addr_reg)
-            FIFO_TYPE_BASE_ADDR: rdata = DATA_WIDTH'(fifo_type);
-            FIFO_SIZE_BASE_ADDR: rdata = DATA_WIDTH'(fifo_size);
-            FIFO_CTX_BASE_ADDR: rdata = DATA_WIDTH'(fifo_ctx_idx);
-            FIFO_ENC_BASE_ADDR: rdata = DATA_WIDTH'(fifo_encrypt);
-            FIFO_FULL_BASE_ADDR: rdata = DATA_WIDTH'(I_full);
-            FIFO_ALMOST_FULL_BASE_ADDR: rdata = DATA_WIDTH'(I_almost_full);
-            FIFO_EMPTY_BASE_ADDR: rdata = DATA_WIDTH'(I_empty);
-            FIFO_ALMOST_EMPTY_BASE_ADDR: rdata = DATA_WIDTH'(I_almost_empty);
-            FIFO_DATA0_BASE_ADDR: rdata = DATA_WIDTH'(fifo_data[31:0]);
-            FIFO_DATA1_BASE_ADDR: rdata = DATA_WIDTH'(fifo_data[63:32]);
-            FIFO_DATA2_BASE_ADDR: rdata = DATA_WIDTH'(fifo_data[95:64]);
-            FIFO_DATA3_BASE_ADDR: rdata = DATA_WIDTH'(fifo_data[127:96]);
-            default: rdata = '0;
+        r_next_data = '0;
+        case (r_next_addr)
+            FIFO_TYPE_BASE_ADDR: r_next_data = DATA_WIDTH'(fifo_type);
+            FIFO_SIZE_BASE_ADDR: r_next_data = DATA_WIDTH'(fifo_size);
+            FIFO_CTX_BASE_ADDR: r_next_data = DATA_WIDTH'(fifo_ctx_idx);
+            FIFO_ENC_BASE_ADDR: r_next_data = DATA_WIDTH'(fifo_encrypt);
+            FIFO_FULL_BASE_ADDR: r_next_data = DATA_WIDTH'(I_full);
+            FIFO_ALMOST_FULL_BASE_ADDR: r_next_data = DATA_WIDTH'(I_almost_full);
+            FIFO_EMPTY_BASE_ADDR: r_next_data = DATA_WIDTH'(I_empty);
+            FIFO_ALMOST_EMPTY_BASE_ADDR: r_next_data = DATA_WIDTH'(I_almost_empty);
+            FIFO_DATA0_BASE_ADDR: r_next_data = DATA_WIDTH'(fifo_data[31:0]);
+            FIFO_DATA1_BASE_ADDR: r_next_data = DATA_WIDTH'(fifo_data[63:32]);
+            FIFO_DATA2_BASE_ADDR: r_next_data = DATA_WIDTH'(fifo_data[95:64]);
+            FIFO_DATA3_BASE_ADDR: r_next_data = DATA_WIDTH'(fifo_data[127:96]);
+            default: r_next_data = '0;
         endcase
     end
 
