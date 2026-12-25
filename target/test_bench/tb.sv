@@ -1,3 +1,6 @@
+// Test bench style: blocking assignments in clocked blocks, rst sampled synchronously.
+/* verilator lint_off BLKSEQ */
+/* verilator lint_off SYNCASYNCNET */
 module tb;
 
     localparam int CLK_HALF_PERIOD = 5;
@@ -61,6 +64,10 @@ module tb;
             errors++;
             $display("FAIL %s at %0t: got 0x%0h, want 0x%0h", name, $time, got, want);
         end
+    endtask
+
+    task automatic check_count(input string name, input int got, input int want);
+        check(name, 128'(got), 128'(want));
     endtask
 
     `include "axi_master.svh"

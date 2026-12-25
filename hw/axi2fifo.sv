@@ -27,12 +27,16 @@ module axi2fifo #(
     input [7:0] awaddr,
     input       awvalid,
     input [ID_WIDTH-1:0] awid,
+    /* verilator lint_off UNUSEDSIGNAL */  // wlast ends the burst
     input [LEN_WIDTH-1:0] awlen,
+    /* verilator lint_on UNUSEDSIGNAL */
     output                awready,
 
     // Write data channel
     input [DATA_WIDTH-1:0] wdata,
+    /* verilator lint_off UNUSEDSIGNAL */  // only full-strobe writes are supported
     input [(DATA_WIDTH/8)-1:0] wstrb,
+    /* verilator lint_on UNUSEDSIGNAL */
     input wvalid,
     input wlast,
     output wready,
@@ -123,8 +127,6 @@ module axi2fifo #(
     reg [LEN_WIDTH:0] r_counter;
     reg [7:0] r_addr_reg;
     reg [7:0] w_addr_reg;
-    reg [LEN_WIDTH-1:0] w_len_reg;
-    reg [LEN_WIDTH-1:0] r_len_reg;
     reg [ID_WIDTH-1:0] w_id_reg;
     reg [ID_WIDTH-1:0] r_id_reg;
 
@@ -149,7 +151,6 @@ module axi2fifo #(
 
             w_addr_reg <= '0;
             w_id_reg <= '0;
-            w_len_reg <= '0;          
         end
         else begin
             push_r <= '0;

@@ -131,7 +131,7 @@ task automatic test_write_burst_and_push();
         check("burst ctx/enc/type", 128'({ctrl_ctx_idx, ctrl_encrypt, ctrl_type}),
               128'({data[1][1:0], data[2][0], data[3][1:0]}));
         check("burst data", ctrl_data, {data[7], data[6], data[5], data[4]});
-        check("one push per push write", 128'(pushes - start_pushes), 128'd1);
+        check_count("one push per push write", pushes - start_pushes, 1);
     end
 endtask
 
@@ -145,12 +145,12 @@ task automatic test_full_stalls_write();
             repeat (10) @(negedge clk);
             check("wready low while full", 128'(wready), 128'd0);
             check("no response while full", 128'(bvalid), 128'd0);
-            check("no push while stalled", 128'(pushes - start_pushes), 128'd0);
+            check_count("no push while stalled", pushes - start_pushes, 0);
             I_full = 0;
         end
     join
     repeat (2) @(negedge clk);
-    check("push after full clears", 128'(pushes - start_pushes), 128'd1);
+    check_count("push after full clears", pushes - start_pushes, 1);
 endtask
 
 task automatic test_pop();
@@ -160,16 +160,16 @@ task automatic test_pop();
 
     axi_read(ADDR_POP, value);
     check("pop read data", 128'(value), 128'd0);
-    check("one pop per pop read", 128'(pops - start_pops), 128'd1);
+    check_count("one pop per pop read", pops - start_pops, 1);
 
     @(negedge clk) I_empty = 1;
     axi_read(ADDR_POP, value);
-    check("no pop when empty", 128'(pops - start_pops), 128'd1);
+    check_count("no pop when empty", pops - start_pops, 1);
     clear_status();
 
     // Only a read that starts at the pop address pops.
     axi_read_burst(ADDR_PUSH, 3, 0, data);
-    check("burst across pop address", 128'(pops - start_pops), 128'd1);
+    check_count("burst across pop address", pops - start_pops, 1);
 
     // Data that appears after the pop is what the next reads return.
     axi_read(ADDR_POP, value, 1);
@@ -192,7 +192,7 @@ task automatic test_ignored_writes();
     check("data unchanged", ctrl_data, data_before);
     check("fields unchanged", 128'({ctrl_size, ctrl_ctx_idx, ctrl_encrypt, ctrl_type}),
           128'(fields_before));
-    check("no push or pop", 128'((pushes - start_pushes) + (pops - start_pops)), 128'd0);
+    check_count("no push or pop", (pushes - start_pushes) + (pops - start_pops), 0);
 endtask
 
 // A second address is held on the bus while the first transaction is open.

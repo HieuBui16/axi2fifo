@@ -2,6 +2,9 @@
 // Signals change on the falling edge, handshakes are sampled on the rising edge.
 // stall = 1 adds random delays on the valid and ready signals driven by the master.
 
+// len is an int for the callers; only its low bits reach the bus.
+/* verilator lint_off UNUSEDSIGNAL */
+
 task automatic random_delay(input bit stall);
     if (stall) repeat ($urandom_range(3)) @(negedge clk);
 endtask
@@ -72,7 +75,7 @@ task automatic recv_r(input int len, input logic [ID_WIDTH-1:0] id, input bit st
         @(negedge clk);
     end
     rready = 0;
-    check("read beat count", 128'(beats), 128'(len + 1));
+    check_count("read beat count", beats, len + 1);
 endtask
 
 task automatic axi_read_burst(input logic [7:0] addr, input int len, input bit stall,
@@ -88,3 +91,5 @@ task automatic axi_read(input logic [7:0] addr, output logic [DATA_WIDTH-1:0] va
     axi_read_burst(addr, 0, stall, data);
     value = data[0];
 endtask
+
+/* verilator lint_on UNUSEDSIGNAL */
