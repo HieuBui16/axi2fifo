@@ -285,4 +285,5 @@ task automatic run_all_tests();
     test_concurrent_read_write();
     test_status_change_during_stall();
     test_reset_during_transfer();
+    run_corner_tests();
 endtask

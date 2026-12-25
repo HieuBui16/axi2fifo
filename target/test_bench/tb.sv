@@ -73,6 +73,7 @@ module tb;
     `include "axi_master.svh"
     `include "protocol_checks.svh"
     `include "tests.svh"
+    `include "tests_corner.svh"
 
     initial begin
         string wave_file;

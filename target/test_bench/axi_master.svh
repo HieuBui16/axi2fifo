@@ -16,12 +16,16 @@ task automatic send_aw(input logic [7:0] addr, input int len, input logic [ID_WI
     @(negedge clk) awvalid = 0;
 endtask
 
+task automatic send_beat(input logic [DATA_WIDTH-1:0] value, input bit last);
+    wdata = value; wlast = last; wvalid = 1;
+    do @(posedge clk); while (!wready);
+    @(negedge clk) begin wvalid = 0; wlast = 0; end
+endtask
+
 task automatic send_w(input int len, input burst_t data, input bit stall);
     for (int i = 0; i <= len; i++) begin
         random_delay(stall);
-        wdata = data[i]; wlast = (i == len); wvalid = 1;
-        do @(posedge clk); while (!wready);
-        @(negedge clk) begin wvalid = 0; wlast = 0; end
+        send_beat(data[i], i == len);
     end
 endtask
 

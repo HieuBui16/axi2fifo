@@ -11,6 +11,10 @@ logic [DATA_WIDTH+ID_WIDTH+2:0] r_held;
 // Number of cycles each FIFO strobe was high
 int pushes = 0, pops = 0;
 
+// What the FIFO would have stored at the last push
+logic [127:0] pushed_data;
+logic [3:0]   pushed_size;
+
 always @(posedge clk) begin
     if (rst) begin
         write_open = 0; wlast_done = 0; read_open = 0;
@@ -58,6 +62,8 @@ endtask
 task automatic check_fifo_strobes();
     if (ctrl_push) begin
         pushes++;
+        pushed_data = ctrl_data;
+        pushed_size = ctrl_size;
         check("no push while full", 128'(I_full), 128'd0);
     end
     if (ctrl_pop) begin
